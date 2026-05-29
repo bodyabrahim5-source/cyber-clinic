@@ -1,0 +1,777 @@
+/* ================= 1. المتغيرات والأساسيات وتحسين الأداء ================= */
+:root {
+    --bg-color: #020205; 
+    --neon-blue: #00f2fe; 
+    --accent-color: #ff0055; 
+    --text-color: #ffffff;
+    --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--bg-color);
+    font-family: var(--font-main);
+    color: var(--text-color);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* تخصيص شريط التمرير ليناسب الثيم الرقمي المطور */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-color);
+}
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(var(--bg-color), var(--neon-blue), var(--bg-color));
+    border-radius: 5px;
+    box-shadow: 0 0 10px var(--neon-blue);
+}
+
+/* تأثير تحديد النصوص السيبراني الفخم */
+::-selection {
+    background-color: var(--accent-color);
+    color: #fff;
+    text-shadow: 0 0 5px #fff;
+}
+
+/* تأثير الخلفية الرقمية النظيفة للشبكة */
+.cyber-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(circle, rgba(0, 242, 254, 0.06) 1px, transparent 1px);
+    background-size: 30px 30px;
+    z-index: -1;
+}
+
+.container { 
+    max-width: 1200px; 
+    width: 100%; 
+    margin: 0 auto; 
+}
+
+/* ================= 2. شاشة الترحيب السينمائية المعدلة (Intro Screen) ================= */
+#cyber-intro {
+    position: fixed;
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100vh;
+    background-color: #010103;
+    z-index: 99999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1), visibility 0.6s;
+    overflow: hidden;
+}
+
+#matrix-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.hide-intro {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.intro-content { 
+    position: relative; 
+    z-index: 2; 
+    padding: 0 1.5rem; 
+}
+
+.cyber-logo-anim {
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #fff;
+    text-shadow: 0 0 10px var(--neon-blue), 0 0 30px var(--neon-blue);
+    margin-bottom: 1.5rem;
+}
+
+.glitch {
+    position: relative;
+    animation: cyberGlitch 4s infinite;
+}
+
+.glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: #010103;
+}
+
+.glitch::before {
+    left: 2px; text-shadow: -2px 0 var(--accent-color);
+    clip: rect(44px, 450px, 56px, 0);
+    animation: glitchAnim 5s infinite linear alternate-reverse;
+}
+
+.glitch::after {
+    left: -2px; text-shadow: -2px 0 var(--neon-blue);
+    clip: rect(85px, 450px, 140px, 0);
+    animation: glitchAnim2 5s infinite linear alternate-reverse;
+}
+
+@keyframes glitchAnim {
+    0% { clip: rect(31px, 9999px, 94px, 0); }
+    10% { clip: rect(112px, 9999px, 76px, 0); }
+    100% { clip: rect(85px, 9999px, 5px, 0); }
+}
+
+@keyframes glitchAnim2 {
+    0% { clip: rect(76px, 9999px, 116px, 0); }
+    11% { clip: rect(43px, 9999px, 5px, 0); }
+    100% { clip: rect(23px, 9999px, 95px, 0); }
+}
+
+.intro-title {
+    font-size: 1.2rem;
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 2.5rem;
+    line-height: 1.6;
+    min-height: 40px; 
+}
+
+.intro-btn {
+    background: transparent;
+    border: 2px solid var(--neon-blue);
+    padding: 14px 40px;
+    font-size: 1.1rem;
+    color: #fff;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+    transition: all 0.3s ease;
+}
+
+.intro-btn:hover {
+    background: var(--neon-blue);
+    color: #000;
+    box-shadow: 0 0 30px var(--neon-blue);
+    transform: scale(1.05);
+}
+
+/* ================= 3. شريط المؤشرات السريعة وبداية الشغل ================= */
+.cyber-metrics-banner {
+    background: rgba(10, 10, 25, 0.9);
+    border-top: 1px solid rgba(0, 242, 254, 0.15);
+    border-bottom: 1px solid rgba(0, 242, 254, 0.15);
+    padding: 15px 1rem;
+    margin-top: 0;
+}
+
+.metrics-flex { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 10px; 
+    align-items: center; 
+    justify-content: space-around; 
+    text-align: center; 
+}
+
+.metric-tab { 
+    font-size: 0.9rem; 
+    font-weight: bold; 
+    color: #fff; 
+}
+
+/* ================= 4. قسم عداد الإنجازات الرقمي (Stats) ================= */
+.stats-section { 
+    padding: 40px 1rem; 
+    background: rgba(10, 10, 20, 0.4); 
+}
+
+.stats-grid { 
+    display: grid; 
+    grid-template-columns: repeat(3, 1fr); 
+    gap: 0.5rem; 
+    text-align: center; 
+}
+
+.stat-item { 
+    padding: 10px; 
+}
+
+.stat-number { 
+    font-size: 1.5rem; 
+    font-weight: bold; 
+    color: var(--neon-blue); 
+    text-shadow: 0 0 10px rgba(0, 242, 254, 0.3); 
+}
+
+.stat-title { 
+    font-size: 0.75rem; 
+    color: rgba(255, 255, 255, 0.5); 
+    margin-top: 5px; 
+}
+
+/* ================= 5. الأقسام المشتركة والكروت (Services & Portfolio) ================= */
+.services-section, .portfolio-section, .contact-section, .celebration-section { 
+    padding: 50px 1rem; 
+}
+
+.section-title { 
+    font-size: 1.8rem; 
+    text-align: center; 
+    margin-bottom: 2.5rem; 
+    color: #fff; 
+}
+
+/* تنشيط أنيميشن التنفس الضوئي للنيون والمصل */
+.accent-text, .neon-text-span { 
+    color: var(--accent-color); 
+    animation: neonBreath 3s infinite alternate ease-in-out;
+}
+
+@keyframes neonBreath {
+    0% { text-shadow: 0 0 8px var(--accent-color), 0 0 15px var(--accent-color); }
+    100% { text-shadow: 0 0 15px var(--accent-color), 0 0 30px var(--accent-color), 0 0 40px var(--accent-color); }
+}
+
+.services-grid, .projects-grid { 
+    display: grid; 
+    grid-template-columns: repeat(2, 1fr); 
+    gap: 0.8rem; 
+}
+
+.services-grid .cyber-card:nth-child(3) { 
+    grid-column: span 2; 
+}
+
+.cyber-card, .project-card-glass {
+    background: rgba(15, 15, 25, 0.8); 
+    border: 1px solid rgba(255, 255, 255, 0.05); 
+    border-radius: 14px; 
+    padding: 20px 12px; 
+    text-align: center; 
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.1s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+    will-change: transform; /* تفعيل تسريع المعالج الرسومي لضمان الـ Smoothness */
+}
+
+.card-icon { 
+    font-size: 2rem; 
+    margin-bottom: 0.8rem; 
+    transform: translateZ(30px); 
+}
+
+.cyber-card h3, .project-card-glass h3 { 
+    font-size: 1.1rem; 
+    margin-bottom: 0.6rem; 
+    color: #fff; 
+    transform: translateZ(20px);
+}
+
+.cyber-card p, .project-card-glass p { 
+    font-size: 0.8rem; 
+    color: rgba(255, 255, 255, 0.6); 
+    line-height: 1.5; 
+    transform: translateZ(10px);
+}
+
+.cyber-card:hover, .project-card-glass:hover { 
+    border-color: var(--neon-blue); 
+    box-shadow: 0 12px 25px rgba(0, 242, 254, 0.2); 
+}
+
+.cyber-card:hover h3 { 
+    color: var(--neon-blue); 
+}
+
+/* ================= 6. قسم أعياد الميلاد والاحتفالات ================= */
+.celebration-card-glass {
+    background: linear-gradient(135deg, rgba(20, 15, 35, 0.85), rgba(10, 10, 20, 0.85));
+    border: 1px solid rgba(255, 0, 255, 0.2);
+    box-shadow: 0 0 25px rgba(255, 0, 255, 0.08);
+    border-radius: 20px; 
+    padding: 35px 20px; 
+    text-align: center; 
+    max-width: 800px; 
+    margin: 0 auto;
+    transform-style: preserve-3d;
+    transition: transform 0.1s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+    will-change: transform;
+}
+
+.celebration-icon { 
+    font-size: 3rem; 
+    margin-bottom: 1rem; 
+    transform: translateZ(30px);
+}
+
+.celebration-card-glass h3 { 
+    font-size: 1.3rem; 
+    margin-bottom: 12px; 
+    color: #fff; 
+    text-shadow: 0 0 10px rgba(255, 0, 255, 0.5); 
+    transform: translateZ(20px);
+}
+
+.celebration-card-glass p { 
+    font-size: 0.85rem; 
+    color: rgba(255, 255, 255, 0.7); 
+    line-height: 1.6; 
+    margin-bottom: 25px; 
+    transform: translateZ(10px);
+}
+
+.celebration-btn { 
+    display: inline-block; 
+    padding: 12px 35px; 
+    background: transparent; 
+    border: 2px solid #ff00ff; 
+    color: #fff; 
+    text-decoration: none; 
+    border-radius: 50px; 
+    font-size: 0.95rem; 
+    font-weight: bold; 
+    transition: all 0.3s ease; 
+    transform: translateZ(15px);
+}
+
+.celebration-btn:hover { 
+    background: #ff00ff; 
+    box-shadow: 0 0 25px #ff00ff; 
+}
+
+/* ================= 7. مصفوفة الباقات والأسعار (Pricing) ================= */
+.pricing-section { 
+    padding: 60px 1rem; 
+}
+
+.pricing-grid { 
+    display: grid; 
+    grid-template-columns: 1fr; 
+    gap: 2rem; 
+    max-width: 900px; 
+    margin: 0 auto; 
+}
+
+.price-card { 
+    background: rgba(15, 15, 25, 0.85); 
+    border: 1px solid rgba(255, 255, 255, 0.05); 
+    border-radius: 20px; 
+    padding: 30px 20px; 
+    text-align: center; 
+    position: relative; 
+    transition: all 0.3s ease;
+}
+
+.price-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--neon-blue);
+    box-shadow: 0 10px 20px rgba(0, 242, 254, 0.15);
+}
+
+.price-card.premium:hover {
+    border-color: var(--accent-color);
+    box-shadow: 0 10px 20px rgba(255, 0, 85, 0.15);
+}
+
+.package-badge { 
+    position: absolute; 
+    top: -12px; 
+    left: 50%; 
+    transform: translateX(-50%); 
+    background: var(--bg-color); 
+    border: 1px solid var(--neon-blue); 
+    color: var(--neon-blue); 
+    padding: 4px 15px; 
+    border-radius: 50px; 
+    font-size: 0.75rem; 
+    font-weight: bold; 
+}
+
+.price-card.premium .package-badge { 
+    border-color: var(--accent-color); 
+    color: var(--accent-color); 
+}
+
+.price-card h3 { 
+    font-size: 1.3rem; 
+    margin-top: 10px; 
+    margin-bottom: 15px; 
+    color: #fff; 
+}
+
+.price { 
+    font-size: 2.2rem; 
+    font-weight: bold; 
+    color: #fff; 
+    margin-bottom: 20px; 
+}
+
+.price span { 
+    font-size: 1rem; 
+    color: rgba(255, 255, 255, 0.5); 
+}
+
+.price-card ul { 
+    list-style: none; 
+    margin-bottom: 30px; 
+    text-align: right; 
+    padding: 0 10px; 
+}
+
+.price-card ul li { 
+    font-size: 0.9rem; 
+    color: rgba(255, 255, 255, 0.7); 
+    margin-bottom: 12px; 
+    position: relative; 
+    padding-right: 20px; 
+}
+
+.price-card ul li::before { 
+    content: '✓'; 
+    position: absolute; 
+    right: 0; 
+    color: var(--neon-blue); 
+    font-weight: bold; 
+}
+
+.price-btn { 
+    display: block; 
+    width: 100%; 
+    padding: 12px; 
+    background: transparent; 
+    border: 1px solid var(--neon-blue); 
+    color: #fff; 
+    text-decoration: none; 
+    border-radius: 50px; 
+    font-size: 0.95rem; 
+    transition: all 0.3s ease; 
+}
+
+.price-btn:hover { 
+    background: var(--neon-blue); 
+    color: #000; 
+    box-shadow: 0 0 15px var(--neon-blue); 
+}
+
+.price-card.premium .price-btn:hover { 
+    background: var(--accent-color); 
+    color: #fff; 
+    box-shadow: 0 0 15px var(--accent-color); 
+}
+
+/* ================= 8. معرض الأعمال والتشغيل السينمائي للفيديو ================= */
+.video-wrapper-glass { 
+    background: rgba(15, 15, 25, 0.9); 
+    border: 2px solid rgba(255, 255, 255, 0.1); 
+    border-radius: 16px; 
+    padding: 5px; 
+    margin-bottom: 2.5rem; 
+    overflow: hidden; 
+    transition: border-color 0.4s ease; 
+}
+
+.cyber-video { 
+    width: 100%; 
+    height: auto; 
+    border-radius: 11px; 
+    display: block; 
+}
+
+.project-card-glass { 
+    position: relative; 
+    text-align: right; 
+}
+
+.project-status { 
+    position: absolute; 
+    top: 10px; 
+    left: 10px; 
+    font-size: 0.65rem; 
+    background: rgba(0, 242, 254, 0.1); 
+    color: var(--neon-blue); 
+    padding: 2px 8px; 
+    border-radius: 50px; 
+    border: 1px solid var(--neon-blue); 
+}
+
+.project-link { 
+    display: inline-block; 
+    color: var(--accent-color); 
+    text-decoration: none; 
+    font-weight: bold; 
+    font-size: 0.8rem; 
+    margin-top: 10px; 
+}
+
+/* ================= 9. قسم تواصل معنا والمدخلات الذكية ================= */
+.contact-subtitle { 
+    text-align: center; 
+    color: rgba(255, 255, 255, 0.6); 
+    font-size: 0.9rem; 
+    margin-top: -1.5rem; 
+    margin-bottom: 2rem; 
+}
+
+.contact-wrapper-glass { 
+    background: rgba(15, 15, 28, 0.75); 
+    border: 1px solid rgba(255, 255, 255, 0.08); 
+    border-radius: 20px; 
+    padding: 30px 20px; 
+    max-width: 600px; 
+    margin: 0 auto; 
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4); 
+}
+
+.input-group { 
+    position: relative; 
+    margin-bottom: 25px; 
+    width: 100%; 
+    text-align: right; 
+}
+
+.input-group input, .input-group textarea {
+    width: 100%; 
+    padding: 12px 10px 12px 0; 
+    background: transparent; 
+    border: none; 
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2); 
+    color: #fff; 
+    font-size: 0.95rem; 
+    font-family: inherit; 
+    transition: all 0.3s ease; 
+    outline: none;
+}
+
+.input-group textarea { 
+    resize: none; 
+}
+
+.input-group label {
+    position: absolute; 
+    right: 0; 
+    top: 12px; 
+    color: rgba(255, 255, 255, 0.5); 
+    font-size: 0.95rem; 
+    pointer-events: none; 
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.input-group input:focus ~ label, .input-group input:not(:placeholder-shown) ~ label,
+.input-group textarea:focus ~ label, .input-group textarea:not(:placeholder-shown) ~ label {
+    top: -12px; 
+    font-size: 0.8rem; 
+    color: var(--neon-blue); 
+    text-shadow: 0 0 5px rgba(0, 242, 254, 0.2);
+}
+
+.input-bar { 
+    position: absolute; 
+    bottom: 0; 
+    right: 0; 
+    height: 2px; 
+    width: 0; 
+    background: var(--neon-blue); 
+    transition: width 0.4s ease; 
+}
+
+.input-group input:focus ~ .input-bar, .input-group textarea:focus ~ .input-bar { 
+    width: 100%; 
+}
+
+.cyber-submit-btn {
+    width: 100%; 
+    padding: 14px; 
+    background: transparent; 
+    border: 1px solid var(--accent-color); 
+    color: #fff; 
+    font-size: 1rem; 
+    font-weight: bold; 
+    font-family: inherit; 
+    border-radius: 50px; 
+    cursor: pointer; 
+    transition: all 0.3s ease; 
+    box-shadow: 0 0 15px rgba(255, 0, 85, 0.15);
+}
+
+.cyber-submit-btn:hover { 
+    background: var(--accent-color); 
+    box-shadow: 0 0 25px var(--accent-color); 
+}
+
+/* ================= 10. نظام الإشعارات العائمة (Cyber Toasts) ================= */
+#cyber-toast-container { 
+    position: fixed; 
+    bottom: 90px; 
+    right: 25px; 
+    z-index: 10000; 
+    display: flex; 
+    flex-direction: column; 
+    gap: 10px; 
+    pointer-events: none; 
+}
+
+.cyber-toast { 
+    background: rgba(10, 10, 20, 0.95); 
+    border: 1px solid var(--neon-blue); 
+    box-shadow: 0 0 15px rgba(0, 242, 254, 0.2); 
+    color: #fff; 
+    padding: 12px 20px; 
+    border-radius: 10px; 
+    font-size: 0.85rem; 
+    font-weight: bold; 
+    transform: translateX(120%); 
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s; 
+    opacity: 0; 
+}
+
+.cyber-toast.show { 
+    transform: translateX(0); 
+    opacity: 1; 
+}
+
+/* ================= 11. تذييل الصفحة الاحترافي (Cyber Footer) ================= */
+.cyber-footer {
+    background: rgba(5, 5, 12, 0.95);
+    border-top: 1px solid rgba(0, 242, 254, 0.1);
+    padding: 25px 1rem;
+    text-align: center;
+    margin-top: 40px;
+}
+
+.footer-rights {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.neon-text-span {
+    color: var(--neon-blue);
+    text-shadow: 0 0 8px var(--neon-blue);
+    font-weight: bold;
+}
+
+/* ================= 12. زرار الواتساب العائم والتوهج ================= */
+.whatsapp-floating-btn { 
+    position: fixed; 
+    bottom: 25px; 
+    left: 25px; 
+    width: 55px; 
+    height: 55px; 
+    background: #25d366; 
+    border-radius: 50px; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    z-index: 9999; 
+    transition: transform 0.2s ease; 
+}
+
+.wa-svg { 
+    width: 28px; 
+    height: 28px; 
+}
+
+.whatsapp-floating-btn::before { 
+    content: ''; 
+    position: absolute; 
+    width: 100%; 
+    height: 100%; 
+    background: inherit; 
+    border-radius: inherit; 
+    z-index: -1; 
+    opacity: 0.4; 
+    animation: cyberPulse 2.5s infinite; 
+}
+
+@keyframes cyberPulse { 
+    0% { transform: scale(1); opacity: 0.4; } 
+    100% { transform: scale(1.4); opacity: 0; } 
+}
+
+.wa-tooltip { 
+    position: absolute; 
+    bottom: 70px; 
+    background: #11111d; 
+    border: 1px solid rgba(0, 242, 254, 0.3); 
+    padding: 6px 12px; 
+    border-radius: 8px; 
+    color: #fff; 
+    font-size: 0.8rem; 
+    white-space: nowrap; 
+    opacity: 0; 
+    transform: translateY(5px); 
+    transition: all 0.2s; 
+}
+
+.whatsapp-floating-btn:hover { 
+    transform: scale(1.08); 
+}
+
+.whatsapp-floating-btn:hover .wa-tooltip { 
+    opacity: 1; 
+    transform: translateY(0); 
+}
+
+/* ================= 13. أنيميشن الـ Scroll Reveal الحركي المطور ================= */
+.reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ================= 14. الشاشات الكبيرة والتجاوب الذكي (Media Queries) ================= */
+@media (min-width: 768px) {
+    .metrics-flex { flex-direction: row; }
+    .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 992px) {
+    .cyber-logo-anim { font-size: 4rem; }
+    .intro-title { font-size: 2rem; }
+    .section-title { font-size: 3rem; }
+    .services-section, .portfolio-section, .contact-section, .celebration-section { padding: 70px 1.5rem; }
+    .stat-number { font-size: 3.5rem; }
+    .metric-tab { font-size: 1.1rem; }
+    .celebration-card-glass { padding: 50px; }
+    .celebration-card-glass h3 { font-size: 1.8rem; }
+    .celebration-card-glass p { font-size: 1.05rem; }
+    
+    .services-grid { 
+        grid-template-columns: repeat(3, 1fr) !important; 
+        gap: 2.5rem; 
+    }
+    .services-grid .cyber-card:nth-child(3) { grid-column: auto; }
+    
+    .projects-grid { 
+        grid-template-columns: repeat(2, 1fr) !important; 
+        gap: 3rem; 
+    }
+    
+    .cyber-card, .project-card-glass { padding: 35px 25px; border-radius: 20px; }
+    .cyber-card h3, .project-card-glass h3 { font-size: 1.4rem; }
+    .cyber-card p, .project-card-glass p { font-size: 0.95rem; }
+    
+    .video-wrapper-glass { padding: 8px; border-radius: 24px; }
+    .contact-wrapper-glass { padding: 40px 50px; }
+}
