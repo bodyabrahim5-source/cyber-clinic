@@ -1,79 +1,142 @@
-/* ================= 1. المتغيرات والأساسيات وتحسين الأداء ================= */
+/* ==========================================================================
+   1. الـ VARIABLES والـ ROOT PROPERTIES (نظام الألوان وتحسين كارت الشاشة)
+   ========================================================================== */
 :root {
-    --bg-color: #020205; 
-    --neon-blue: #00f2fe; 
-    --accent-color: #ff0055; 
-    --text-color: #ffffff;
-    --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --bg-color: #020206;
+    --bg-darker: #010103;
+    --bg-card: rgba(14, 14, 30, 0.85);
+    --neon-blue: #00f2fe;
+    --neon-blue-glow: rgba(0, 242, 254, 0.35);
+    --neon-blue-light: rgba(0, 242, 254, 0.12);
+    --accent-color: #ff0055;
+    --accent-glow: rgba(255, 0, 85, 0.35);
+    --accent-light: rgba(255, 0, 85, 0.12);
+    --purple-glow: rgba(255, 0, 255, 0.35);
+    --text-main: #ffffff;
+    --text-muted: rgba(255, 255, 255, 0.7);
+    --text-dim: rgba(255, 255, 255, 0.45);
+    --glass-border: rgba(255, 255, 255, 0.07);
+    --glass-border-glow: rgba(0, 242, 254, 0.2);
+    --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    --transition-slow: 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+    --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
+/* ==========================================================================
+   2. GLOBAL RESETS & PERFORMANCE FIXES
+   ========================================================================== */
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    scroll-behavior: smooth;
+    outline: none;
+    border: none;
+    text-decoration: none;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 body {
     background-color: var(--bg-color);
-    font-family: var(--font-main);
-    color: var(--text-color);
+    font-family: var(--font-family);
+    color: var(--text-main);
     overflow-x: hidden;
+    direction: rtl;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
-/* تخصيص شريط التمرير ليناسب الثيم الرقمي المطور */
-::-webkit-scrollbar {
-    width: 8px;
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px;
 }
+
+/* ==========================================================================
+   3. CUSTOM SCROLLBAR & BACKGROUND GRID
+   ========================================================================== */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
 ::-webkit-scrollbar-track {
     background: var(--bg-color);
 }
+
 ::-webkit-scrollbar-thumb {
-    background: linear-gradient(var(--bg-color), var(--neon-blue), var(--bg-color));
-    border-radius: 5px;
-    box-shadow: 0 0 10px var(--neon-blue);
+    background: linear-gradient(180deg, var(--bg-color) 0%, var(--neon-blue) 50%, var(--bg-color) 100%);
+    border-radius: 10px;
 }
 
-/* تأثير تحديد النصوص السيبراني الفخم */
 ::-selection {
     background-color: var(--accent-color);
-    color: #fff;
-    text-shadow: 0 0 5px #fff;
+    color: #ffffff;
 }
 
-/* تأثير الخلفية الرقمية النظيفة للشبكة */
 .cyber-background {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background-image: radial-gradient(circle, rgba(0, 242, 254, 0.06) 1px, transparent 1px);
-    background-size: 30px 30px;
+    background-image: radial-gradient(circle, rgba(0, 242, 254, 0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
     z-index: -1;
+    pointer-events: none;
+    will-change: transform;
 }
 
-.container { 
-    max-width: 1200px; 
-    width: 100%; 
-    margin: 0 auto; 
+/* ==========================================================================
+   4. CUSTOM CURSOR SYSTEM
+   ========================================================================== */
+.custom-cursor {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--neon-blue);
+    border-radius: 50%;
+    position: fixed;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 100000;
+    box-shadow: 0 0 8px var(--neon-blue);
+    display: none;
+    will-change: top, left;
 }
 
-/* ================= 2. شاشة الترحيب السينمائية المعدلة (Intro Screen) ================= */
+.custom-cursor.expand {
+    width: 38px;
+    height: 38px;
+    background-color: rgba(0, 242, 254, 0.1);
+    border-color: var(--accent-color);
+    box-shadow: 0 0 12px var(--accent-color);
+}
+
+/* ⚡⚡ أنيميشن الهز الرئيسي للموبايل - ممنوع اللمس ⚡⚡ */
+.mobile-shake-glitch {
+    animation: masterScreenShake 0.15s infinite linear !important;
+    filter: hue-rotate(85deg) contrast(1.5) saturate(1.5);
+    will-change: transform, filter;
+}
+
+/* ==========================================================================
+   5. MATRIX INTRO SCREEN
+   ========================================================================== */
 #cyber-intro {
     position: fixed;
-    top: 0; 
-    left: 0; 
-    width: 100%; 
+    top: 0;
+    left: 0;
+    width: 100%;
     height: 100vh;
-    background-color: #010103;
+    background-color: var(--bg-darker);
     z-index: 99999;
     display: flex;
     justify-content: center;
     align-items: center;
     text-align: center;
-    transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1), visibility 0.6s;
+    transition: opacity var(--transition-slow), visibility var(--transition-slow);
     overflow: hidden;
 }
 
@@ -85,6 +148,78 @@ body {
     height: 100%;
     z-index: 1;
     pointer-events: none;
+    opacity: 0.75;
+}
+
+.intro-content {
+    position: relative;
+    z-index: 2;
+    padding: 0 20px;
+}
+
+.cyber-logo-anim {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 0 10px var(--neon-blue), 0 0 25px var(--neon-blue);
+    margin-bottom: 20px;
+}
+
+.glitch {
+    position: relative;
+    animation: cyberGlitch 3s infinite;
+}
+
+.glitch::before, 
+.glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-darker);
+}
+
+.glitch::before {
+    left: 2px;
+    text-shadow: -2px 0 var(--accent-color);
+    clip-path: inset(40% 0 61% 0);
+    animation: glitchAnim 2.5s infinite linear alternate-reverse;
+}
+
+.glitch::after {
+    left: -2px;
+    text-shadow: -2px 0 var(--neon-blue);
+    clip-path: inset(70% 0 15% 0);
+    animation: glitchAnim2 2.5s infinite linear alternate-reverse;
+}
+
+.intro-title {
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 35px;
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.intro-btn {
+    background: transparent;
+    border: 2px solid var(--neon-blue);
+    padding: 12px 35px;
+    font-size: 1.05rem;
+    color: #ffffff;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 0 15px var(--neon-blue-glow);
+    transition: all var(--transition-normal);
+}
+
+.intro-btn:hover {
+    background: var(--neon-blue);
+    color: #010103;
+    box-shadow: 0 0 25px var(--neon-blue);
+    transform: scale(1.05);
 }
 
 .hide-intro {
@@ -93,646 +228,760 @@ body {
     pointer-events: none;
 }
 
-.intro-content { 
-    position: relative; 
-    z-index: 2; 
-    padding: 0 1.5rem; 
-}
-
-.cyber-logo-anim {
-    font-size: 2.2rem;
-    font-weight: 900;
-    letter-spacing: 2px;
-    color: #fff;
-    text-shadow: 0 0 10px var(--neon-blue), 0 0 30px var(--neon-blue);
-    margin-bottom: 1.5rem;
-}
-
-.glitch {
-    position: relative;
-    animation: cyberGlitch 4s infinite;
-}
-
-.glitch::before, .glitch::after {
-    content: attr(data-text);
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: #010103;
-}
-
-.glitch::before {
-    left: 2px; text-shadow: -2px 0 var(--accent-color);
-    clip: rect(44px, 450px, 56px, 0);
-    animation: glitchAnim 5s infinite linear alternate-reverse;
-}
-
-.glitch::after {
-    left: -2px; text-shadow: -2px 0 var(--neon-blue);
-    clip: rect(85px, 450px, 140px, 0);
-    animation: glitchAnim2 5s infinite linear alternate-reverse;
-}
-
-@keyframes glitchAnim {
-    0% { clip: rect(31px, 9999px, 94px, 0); }
-    10% { clip: rect(112px, 9999px, 76px, 0); }
-    100% { clip: rect(85px, 9999px, 5px, 0); }
-}
-
-@keyframes glitchAnim2 {
-    0% { clip: rect(76px, 9999px, 116px, 0); }
-    11% { clip: rect(43px, 9999px, 5px, 0); }
-    100% { clip: rect(23px, 9999px, 95px, 0); }
-}
-
-.intro-title {
-    font-size: 1.2rem;
-    color: rgba(255, 255, 255, 0.85);
-    margin-bottom: 2.5rem;
-    line-height: 1.6;
-    min-height: 40px; 
-}
-
-.intro-btn {
-    background: transparent;
-    border: 2px solid var(--neon-blue);
-    padding: 14px 40px;
-    font-size: 1.1rem;
-    color: #fff;
-    border-radius: 50px;
-    cursor: pointer;
-    font-family: inherit;
-    box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
-    transition: all 0.3s ease;
-}
-
-.intro-btn:hover {
-    background: var(--neon-blue);
-    color: #000;
-    box-shadow: 0 0 30px var(--neon-blue);
-    transform: scale(1.05);
-}
-
-/* ================= 3. شريط المؤشرات السريعة وبداية الشغل ================= */
+/* ==========================================================================
+   6. METRICS BANNER SYSTEM
+   ========================================================================== */
 .cyber-metrics-banner {
-    background: rgba(10, 10, 25, 0.9);
+    background: rgba(8, 8, 22, 0.95);
     border-top: 1px solid rgba(0, 242, 254, 0.15);
     border-bottom: 1px solid rgba(0, 242, 254, 0.15);
-    padding: 15px 1rem;
-    margin-top: 0;
-}
-
-.metrics-flex { 
-    display: flex; 
-    flex-direction: column; 
-    gap: 10px; 
-    align-items: center; 
-    justify-content: space-around; 
-    text-align: center; 
-}
-
-.metric-tab { 
-    font-size: 0.9rem; 
-    font-weight: bold; 
-    color: #fff; 
-}
-
-/* ================= 4. قسم عداد الإنجازات الرقمي (Stats) ================= */
-.stats-section { 
-    padding: 40px 1rem; 
-    background: rgba(10, 10, 20, 0.4); 
-}
-
-.stats-grid { 
-    display: grid; 
-    grid-template-columns: repeat(3, 1fr); 
-    gap: 0.5rem; 
-    text-align: center; 
-}
-
-.stat-item { 
-    padding: 10px; 
-}
-
-.stat-number { 
-    font-size: 1.5rem; 
-    font-weight: bold; 
-    color: var(--neon-blue); 
-    text-shadow: 0 0 10px rgba(0, 242, 254, 0.3); 
-}
-
-.stat-title { 
-    font-size: 0.75rem; 
-    color: rgba(255, 255, 255, 0.5); 
-    margin-top: 5px; 
-}
-
-/* ================= 5. الأقسام المشتركة والكروت (Services & Portfolio) ================= */
-.services-section, .portfolio-section, .contact-section, .celebration-section { 
-    padding: 50px 1rem; 
-}
-
-.section-title { 
-    font-size: 1.8rem; 
-    text-align: center; 
-    margin-bottom: 2.5rem; 
-    color: #fff; 
-}
-
-/* تنشيط أنيميشن التنفس الضوئي للنيون والمصل */
-.accent-text, .neon-text-span { 
-    color: var(--accent-color); 
-    animation: neonBreath 3s infinite alternate ease-in-out;
-}
-
-@keyframes neonBreath {
-    0% { text-shadow: 0 0 8px var(--accent-color), 0 0 15px var(--accent-color); }
-    100% { text-shadow: 0 0 15px var(--accent-color), 0 0 30px var(--accent-color), 0 0 40px var(--accent-color); }
-}
-
-.services-grid, .projects-grid { 
-    display: grid; 
-    grid-template-columns: repeat(2, 1fr); 
-    gap: 0.8rem; 
-}
-
-.services-grid .cyber-card:nth-child(3) { 
-    grid-column: span 2; 
-}
-
-.cyber-card, .project-card-glass {
-    background: rgba(15, 15, 25, 0.8); 
-    border: 1px solid rgba(255, 255, 255, 0.05); 
-    border-radius: 14px; 
-    padding: 20px 12px; 
-    text-align: center; 
+    padding: 12px 0;
     position: relative;
-    transform-style: preserve-3d;
-    transition: transform 0.1s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
-    will-change: transform; /* تفعيل تسريع المعالج الرسومي لضمان الـ Smoothness */
+    z-index: 10;
 }
 
-.card-icon { 
-    font-size: 2rem; 
-    margin-bottom: 0.8rem; 
-    transform: translateZ(30px); 
+.metrics-flex {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-around;
+    text-align: center;
 }
 
-.cyber-card h3, .project-card-glass h3 { 
-    font-size: 1.1rem; 
-    margin-bottom: 0.6rem; 
-    color: #fff; 
-    transform: translateZ(20px);
+.metric-tab {
+    font-size: 0.88rem;
+    font-weight: bold;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
-.cyber-card p, .project-card-glass p { 
-    font-size: 0.8rem; 
-    color: rgba(255, 255, 255, 0.6); 
-    line-height: 1.5; 
-    transform: translateZ(10px);
+.pulse-dot-blue {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--neon-blue);
+    box-shadow: 0 0 8px var(--neon-blue);
+    animation: pulseDot 1.2s infinite alternate;
 }
 
-.cyber-card:hover, .project-card-glass:hover { 
-    border-color: var(--neon-blue); 
-    box-shadow: 0 12px 25px rgba(0, 242, 254, 0.2); 
+.pulse-dot-pink {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-color);
+    box-shadow: 0 0 8px var(--accent-color);
+    animation: pulseDot 1.2s infinite alternate-reverse;
 }
 
-.cyber-card:hover h3 { 
-    color: var(--neon-blue); 
+/* ==========================================================================
+   7. ARCHITECT SECTION
+   ========================================================================== */
+.architect-section {
+    padding: 40px 0;
+    position: relative;
 }
 
-/* ================= 6. قسم أعياد الميلاد والاحتفالات ================= */
-.celebration-card-glass {
-    background: linear-gradient(135deg, rgba(20, 15, 35, 0.85), rgba(10, 10, 20, 0.85));
-    border: 1px solid rgba(255, 0, 255, 0.2);
-    box-shadow: 0 0 25px rgba(255, 0, 255, 0.08);
-    border-radius: 20px; 
-    padding: 35px 20px; 
-    text-align: center; 
-    max-width: 800px; 
-    margin: 0 auto;
-    transform-style: preserve-3d;
-    transition: transform 0.1s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+.architect-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+    align-items: center;
+}
+
+.architect-frame-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.cyber-image-frame {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    border: 2px solid var(--neon-blue);
+    border-radius: 20px;
+    box-shadow: 0 0 20px var(--neon-blue-glow);
+    overflow: hidden;
+    background: #0a0a18;
+}
+
+.cyber-image-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.frame-glitch-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--accent-color);
+    box-shadow: 0 0 8px var(--accent-color);
+    animation: scanLine 3.5s linear infinite;
+}
+
+.architect-info {
+    text-align: center;
+}
+
+.architect-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    background: var(--accent-light);
+    border: 1px solid var(--accent-color);
+    color: var(--accent-color);
+    padding: 4px 12px;
+    border-radius: 50px;
+    margin-bottom: 12px;
+    font-weight: bold;
+}
+
+.architect-name {
+    font-size: 1.8rem;
+    color: #ffffff;
+    margin-bottom: 6px;
+    font-weight: 800;
+}
+
+.architect-title {
+    font-size: 0.95rem;
+    color: var(--neon-blue);
+    margin-bottom: 16px;
+    font-weight: 600;
+}
+
+.architect-bio {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.architect-socials {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+}
+
+.social-icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border);
+    background: rgba(16, 16, 34, 0.9);
+    color: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all var(--transition-fast);
+}
+
+.social-icon-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+.wa-icon:hover { background: #25d366; border-color: #25d366; transform: translateY(-3px); }
+.fb-icon:hover { background: #1877f2; border-color: #1877f2; transform: translateY(-3px); }
+.insta-icon:hover { background: linear-gradient(45deg, #e6683c, #bc1888); border-color: transparent; transform: translateY(-3px); }
+
+/* ==========================================================================
+   8. SKILLS SHOWCASE SECTION (اصلاح الموبايل: ملمومة وصغيرة وجنب بعض)
+   ========================================================================== */
+.skills-showcase-section {
+    padding: 40px 0;
+}
+
+.section-title {
+    font-size: 1.6rem;
+    text-align: center;
+    margin-bottom: 30px;
+    color: #ffffff;
+    font-weight: 800;
+}
+
+.accent-text {
+    color: var(--accent-color);
+}
+
+/* 🌟 عرض كارتين مهارات جنب بعض على الموبايل لتقليص المساحة 🌟 */
+.skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); 
+    gap: 12px;
+}
+
+.skill-card {
+    background: var(--bg-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 16px 12px;
+    position: relative;
+    overflow: hidden;
+    text-align: center; /* تلوين وسنترة عشان المساحة الصغيرة */
+    box-shadow: var(--card-shadow);
+    transition: transform var(--transition-fast), border-color var(--transition-fast);
     will-change: transform;
 }
 
-.celebration-icon { 
-    font-size: 3rem; 
-    margin-bottom: 1rem; 
-    transform: translateZ(30px);
+.skill-card .skill-icon {
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+    display: inline-block;
 }
 
-.celebration-card-glass h3 { 
-    font-size: 1.3rem; 
-    margin-bottom: 12px; 
-    color: #fff; 
-    text-shadow: 0 0 10px rgba(255, 0, 255, 0.5); 
-    transform: translateZ(20px);
+.skill-card h3 {
+    font-size: 0.95rem;
+    color: #ffffff;
+    margin-bottom: 6px;
+    font-weight: 700;
 }
 
-.celebration-card-glass p { 
-    font-size: 0.85rem; 
-    color: rgba(255, 255, 255, 0.7); 
-    line-height: 1.6; 
-    margin-bottom: 25px; 
-    transform: translateZ(10px);
+.skill-card p {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.4;
 }
 
-.celebration-btn { 
-    display: inline-block; 
-    padding: 12px 35px; 
-    background: transparent; 
-    border: 2px solid #ff00ff; 
-    color: #fff; 
-    text-decoration: none; 
-    border-radius: 50px; 
-    font-size: 0.95rem; 
-    font-weight: bold; 
-    transition: all 0.3s ease; 
-    transform: translateZ(15px);
+/* مؤثرات هوفر سريعة ومنفصلة لكل كارت خفيفة جداً ع الموبايل */
+.skill-card.html:hover { border-color: #ff5722; transform: translateY(-3px); }
+.skill-card.js:hover { border-color: #f7df1e; transform: translateY(-3px); }
+.skill-card.python:hover { border-color: #3776ab; transform: translateY(-3px); }
+.skill-card.flutter:hover { border-color: #02569b; transform: translateY(-3px); }
+.skill-card.security:hover { border-color: var(--neon-blue); transform: translateY(-3px); }
+
+/* ==========================================================================
+   9. STATS SECTION
+   ========================================================================== */
+.stats-section {
+    padding: 35px 0;
+    background: rgba(12, 12, 24, 0.5);
 }
 
-.celebration-btn:hover { 
-    background: #ff00ff; 
-    box-shadow: 0 0 25px #ff00ff; 
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
 }
 
-/* ================= 7. مصفوفة الباقات والأسعار (Pricing) ================= */
-.pricing-section { 
-    padding: 60px 1rem; 
+.stat-number {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--neon-blue);
 }
 
-.pricing-grid { 
-    display: grid; 
-    grid-template-columns: 1fr; 
-    gap: 2rem; 
-    max-width: 900px; 
-    margin: 0 auto; 
+.stat-title {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    margin-top: 4px;
 }
 
-.price-card { 
-    background: rgba(15, 15, 25, 0.85); 
-    border: 1px solid rgba(255, 255, 255, 0.05); 
-    border-radius: 20px; 
-    padding: 30px 20px; 
-    text-align: center; 
-    position: relative; 
-    transition: all 0.3s ease;
+/* ==========================================================================
+   10. SERVICES SECTION
+   ========================================================================== */
+.services-section {
+    padding: 40px 0;
 }
 
-.price-card:hover {
-    transform: translateY(-5px);
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.services-grid .cyber-card:nth-child(3) {
+    grid-column: span 2;
+}
+
+.cyber-card {
+    background: var(--bg-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 20px 12px;
+    text-align: center;
+    box-shadow: var(--card-shadow);
+    transition: transform var(--transition-fast), border-color var(--transition-fast);
+    will-change: transform;
+}
+
+.card-icon {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    display: inline-block;
+}
+
+.cyber-card h3 {
+    font-size: 1rem;
+    margin-bottom: 6px;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.cyber-card p {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.cyber-card:hover {
     border-color: var(--neon-blue);
-    box-shadow: 0 10px 20px rgba(0, 242, 254, 0.15);
+    transform: translateY(-3px);
 }
 
-.price-card.premium:hover {
+/* ==========================================================================
+   11. CELEBRATION ZONE
+   ========================================================================== */
+.celebration-section {
+    padding: 40px 0;
+}
+
+.celebration-card-glass {
+    background: rgba(16, 16, 32, 0.9);
+    border: 1px solid rgba(255, 0, 255, 0.2);
+    border-radius: 18px;
+    padding: 30px 16px;
+    text-align: center;
+}
+
+.celebration-icon {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+}
+
+.celebration-card-glass h3 {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.celebration-card-glass p {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.celebration-btn {
+    display: inline-block;
+    padding: 10px 30px;
+    background: transparent;
+    border: 2px solid #ff00ff;
+    color: #ffffff;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    transition: all var(--transition-fast);
+}
+
+.celebration-btn:hover {
+    background: #ff00ff;
+    color: #010103;
+    box-shadow: 0 0 15px #ff00ff;
+}
+
+/* ==========================================================================
+   12. PRICING MATRIX ZONE
+   ========================================================================== */
+.pricing-section {
+    padding: 40px 0;
+}
+
+.pricing-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+}
+
+.price-card {
+    background: rgba(16, 16, 30, 0.9);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 30px 16px;
+    text-align: center;
+    position: relative;
+    box-shadow: var(--card-shadow);
+    transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.package-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-color);
+    border: 1px solid var(--neon-blue);
+    color: var(--neon-blue);
+    padding: 4px 14px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+.price-card.premium .package-badge {
     border-color: var(--accent-color);
-    box-shadow: 0 10px 20px rgba(255, 0, 85, 0.15);
+    color: var(--accent-color);
 }
 
-.package-badge { 
-    position: absolute; 
-    top: -12px; 
-    left: 50%; 
-    transform: translateX(-50%); 
-    background: var(--bg-color); 
-    border: 1px solid var(--neon-blue); 
-    color: var(--neon-blue); 
-    padding: 4px 15px; 
-    border-radius: 50px; 
-    font-size: 0.75rem; 
-    font-weight: bold; 
+.price-card h3 {
+    font-size: 1.2rem;
+    margin-top: 10px;
+    margin-bottom: 12px;
+    color: #ffffff;
 }
 
-.price-card.premium .package-badge { 
-    border-color: var(--accent-color); 
-    color: var(--accent-color); 
+.price {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 16px;
 }
 
-.price-card h3 { 
-    font-size: 1.3rem; 
-    margin-top: 10px; 
-    margin-bottom: 15px; 
-    color: #fff; 
+.price span {
+    font-size: 0.9rem;
+    color: var(--text-dim);
 }
 
-.price { 
-    font-size: 2.2rem; 
-    font-weight: bold; 
-    color: #fff; 
-    margin-bottom: 20px; 
+.price-card ul {
+    margin-bottom: 24px;
+    text-align: right;
 }
 
-.price span { 
-    font-size: 1rem; 
-    color: rgba(255, 255, 255, 0.5); 
+.price-card ul li {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 12px;
+    position: relative;
+    padding-right: 20px;
 }
 
-.price-card ul { 
-    list-style: none; 
-    margin-bottom: 30px; 
-    text-align: right; 
-    padding: 0 10px; 
+.price-card ul li::before {
+    content: '✓';
+    position: absolute;
+    right: 0;
+    color: var(--neon-blue);
 }
 
-.price-card ul li { 
-    font-size: 0.9rem; 
-    color: rgba(255, 255, 255, 0.7); 
-    margin-bottom: 12px; 
-    position: relative; 
-    padding-right: 20px; 
+.price-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid var(--neon-blue);
+    color: #ffffff;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all var(--transition-fast);
 }
 
-.price-card ul li::before { 
-    content: '✓'; 
-    position: absolute; 
-    right: 0; 
-    color: var(--neon-blue); 
-    font-weight: bold; 
+.price-btn:hover {
+    background: var(--neon-blue);
+    color: #010103;
 }
 
-.price-btn { 
-    display: block; 
-    width: 100%; 
-    padding: 12px; 
-    background: transparent; 
-    border: 1px solid var(--neon-blue); 
-    color: #fff; 
-    text-decoration: none; 
-    border-radius: 50px; 
-    font-size: 0.95rem; 
-    transition: all 0.3s ease; 
+/* ==========================================================================
+   13. PORTFOLIO & VIDEO ZONE
+   ========================================================================== */
+.portfolio-section {
+    padding: 40px 0;
 }
 
-.price-btn:hover { 
-    background: var(--neon-blue); 
-    color: #000; 
-    box-shadow: 0 0 15px var(--neon-blue); 
+.video-wrapper-glass {
+    background: rgba(16, 16, 30, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 30px;
 }
 
-.price-card.premium .price-btn:hover { 
-    background: var(--accent-color); 
-    color: #fff; 
-    box-shadow: 0 0 15px var(--accent-color); 
+.cyber-video {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    display: block;
 }
 
-/* ================= 8. معرض الأعمال والتشغيل السينمائي للفيديو ================= */
-.video-wrapper-glass { 
-    background: rgba(15, 15, 25, 0.9); 
-    border: 2px solid rgba(255, 255, 255, 0.1); 
-    border-radius: 16px; 
-    padding: 5px; 
-    margin-bottom: 2.5rem; 
-    overflow: hidden; 
-    transition: border-color 0.4s ease; 
+.projects-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
 }
 
-.cyber-video { 
-    width: 100%; 
-    height: auto; 
-    border-radius: 11px; 
-    display: block; 
+.project-card-glass {
+    background: var(--bg-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 20px 14px;
+    position: relative;
+    text-align: right;
 }
 
-.project-card-glass { 
-    position: relative; 
-    text-align: right; 
+.project-status {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    font-size: 0.68rem;
+    background: var(--neon-blue-light);
+    color: var(--neon-blue);
+    padding: 2px 10px;
+    border-radius: 50px;
+    border: 1px solid var(--neon-blue);
 }
 
-.project-status { 
-    position: absolute; 
-    top: 10px; 
-    left: 10px; 
-    font-size: 0.65rem; 
-    background: rgba(0, 242, 254, 0.1); 
-    color: var(--neon-blue); 
-    padding: 2px 8px; 
-    border-radius: 50px; 
-    border: 1px solid var(--neon-blue); 
+.project-card-glass h3 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+    color: #ffffff;
 }
 
-.project-link { 
-    display: inline-block; 
-    color: var(--accent-color); 
-    text-decoration: none; 
-    font-weight: bold; 
-    font-size: 0.8rem; 
-    margin-top: 10px; 
+.project-card-glass p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.5;
 }
 
-/* ================= 9. قسم تواصل معنا والمدخلات الذكية ================= */
-.contact-subtitle { 
-    text-align: center; 
-    color: rgba(255, 255, 255, 0.6); 
-    font-size: 0.9rem; 
-    margin-top: -1.5rem; 
-    margin-bottom: 2rem; 
+.project-link {
+    display: inline-block;
+    color: var(--accent-color);
+    font-weight: bold;
+    font-size: 0.85rem;
+    margin-top: 12px;
 }
 
-.contact-wrapper-glass { 
-    background: rgba(15, 15, 28, 0.75); 
-    border: 1px solid rgba(255, 255, 255, 0.08); 
-    border-radius: 20px; 
-    padding: 30px 20px; 
-    max-width: 600px; 
-    margin: 0 auto; 
-    box-shadow: 0 15px 35px rgba(0,0,0,0.4); 
+/* ==========================================================================
+   14. FAQ ACCORDION ZONE
+   ========================================================================== */
+.faq-section {
+    padding: 40px 0;
 }
 
-.input-group { 
-    position: relative; 
-    margin-bottom: 25px; 
-    width: 100%; 
-    text-align: right; 
+.faq-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: right;
 }
 
-.input-group input, .input-group textarea {
-    width: 100%; 
-    padding: 12px 10px 12px 0; 
-    background: transparent; 
-    border: none; 
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2); 
-    color: #fff; 
-    font-size: 0.95rem; 
-    font-family: inherit; 
-    transition: all 0.3s ease; 
-    outline: none;
+.faq-item {
+    background: rgba(15, 15, 30, 0.9);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    overflow: hidden;
 }
 
-.input-group textarea { 
-    resize: none; 
+.faq-question {
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #ffffff;
+}
+
+.faq-icon-status {
+    color: var(--neon-blue);
+    font-size: 1.2rem;
+}
+
+.faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+}
+
+.faq-answer p {
+    padding: 16px;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.6;
+}
+
+.faq-item.open .faq-answer {
+    max-height: 150px;
+}
+
+/* ==========================================================================
+   15. CONTACT FORM ZONE
+   ========================================================================== */
+.contact-section {
+    padding: 40px 0;
+}
+
+.contact-subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: -20px;
+    margin-bottom: 30px;
+}
+
+.contact-wrapper-glass {
+    background: rgba(16, 16, 32, 0.9);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 24px 16px;
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 24px;
+    width: 100%;
+}
+
+.input-group input, 
+.input-group textarea {
+    width: 100%;
+    padding: 10px 10px 10px 0;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    font-size: 0.95rem;
 }
 
 .input-group label {
-    position: absolute; 
-    right: 0; 
-    top: 12px; 
-    color: rgba(255, 255, 255, 0.5); 
-    font-size: 0.95rem; 
-    pointer-events: none; 
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: absolute;
+    right: 0;
+    top: 10px;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    transition: all var(--transition-fast);
 }
 
-.input-group input:focus ~ label, .input-group input:not(:placeholder-shown) ~ label,
-.input-group textarea:focus ~ label, .input-group textarea:not(:placeholder-shown) ~ label {
-    top: -12px; 
-    font-size: 0.8rem; 
-    color: var(--neon-blue); 
-    text-shadow: 0 0 5px rgba(0, 242, 254, 0.2);
+.input-group input:focus ~ label, 
+.input-group input:not(:placeholder-shown) ~ label, 
+.input-group textarea:focus ~ label, 
+.input-group textarea:not(:placeholder-shown) ~ label {
+    top: -14px;
+    font-size: 0.8rem;
+    color: var(--neon-blue);
 }
 
-.input-bar { 
-    position: absolute; 
-    bottom: 0; 
-    right: 0; 
-    height: 2px; 
-    width: 0; 
-    background: var(--neon-blue); 
-    transition: width 0.4s ease; 
+.input-bar {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    height: 2px;
+    width: 0;
+    background: var(--neon-blue);
+    transition: width 0.3s ease;
 }
 
-.input-group input:focus ~ .input-bar, .input-group textarea:focus ~ .input-bar { 
-    width: 100%; 
+.input-group input:focus ~ .input-bar, 
+.input-group textarea:focus ~ .input-bar {
+    width: 100%;
 }
 
 .cyber-submit-btn {
-    width: 100%; 
-    padding: 14px; 
-    background: transparent; 
-    border: 1px solid var(--accent-color); 
-    color: #fff; 
-    font-size: 1rem; 
-    font-weight: bold; 
-    font-family: inherit; 
-    border-radius: 50px; 
-    cursor: pointer; 
-    transition: all 0.3s ease; 
-    box-shadow: 0 0 15px rgba(255, 0, 85, 0.15);
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    border: 2px solid var(--accent-color);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
 }
 
-.cyber-submit-btn:hover { 
-    background: var(--accent-color); 
-    box-shadow: 0 0 25px var(--accent-color); 
+.cyber-submit-btn:hover {
+    background: var(--accent-color);
 }
 
-/* ================= 10. نظام الإشعارات العائمة (Cyber Toasts) ================= */
-#cyber-toast-container { 
-    position: fixed; 
-    bottom: 90px; 
-    right: 25px; 
-    z-index: 10000; 
-    display: flex; 
-    flex-direction: column; 
-    gap: 10px; 
-    pointer-events: none; 
+/* ==========================================================================
+   16. TOAST, FLOATING BUTTONS & FOOTER
+   ========================================================================== */
+#cyber-toast-container {
+    position: fixed;
+    bottom: 85px;
+    right: 16px;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
-.cyber-toast { 
-    background: rgba(10, 10, 20, 0.95); 
-    border: 1px solid var(--neon-blue); 
-    box-shadow: 0 0 15px rgba(0, 242, 254, 0.2); 
-    color: #fff; 
-    padding: 12px 20px; 
-    border-radius: 10px; 
-    font-size: 0.85rem; 
-    font-weight: bold; 
-    transform: translateX(120%); 
-    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s; 
-    opacity: 0; 
+.cyber-toast {
+    background: rgba(12, 12, 24, 0.98);
+    border: 1px solid var(--neon-blue);
+    color: #ffffff;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    transform: translateX(120%);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.1), opacity 0.2s;
+    opacity: 0;
 }
 
-.cyber-toast.show { 
-    transform: translateX(0); 
-    opacity: 1; 
+.cyber-toast.show {
+    transform: translateX(0);
+    opacity: 1;
 }
 
-/* ================= 11. تذييل الصفحة الاحترافي (Cyber Footer) ================= */
 .cyber-footer {
-    background: rgba(5, 5, 12, 0.95);
+    background: rgba(6, 6, 15, 0.98);
     border-top: 1px solid rgba(0, 242, 254, 0.1);
-    padding: 25px 1rem;
+    padding: 24px 0;
     text-align: center;
     margin-top: 40px;
 }
 
 .footer-rights {
-    font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.8rem;
+    color: var(--text-dim);
 }
 
-.neon-text-span {
-    color: var(--neon-blue);
-    text-shadow: 0 0 8px var(--neon-blue);
-    font-weight: bold;
+.whatsapp-floating-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    width: 50px;
+    height: 50px;
+    background: #25d366;
+    border-radius: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
-/* ================= 12. زرار الواتساب العائم والتوهج ================= */
-.whatsapp-floating-btn { 
-    position: fixed; 
-    bottom: 25px; 
-    left: 25px; 
-    width: 55px; 
-    height: 55px; 
-    background: #25d366; 
-    border-radius: 50px; 
-    display: flex; 
-    justify-content: center; 
-    align-items: center; 
-    z-index: 9999; 
-    transition: transform 0.2s ease; 
+.wa-svg {
+    width: 26px;
+    height: 26px;
 }
 
-.wa-svg { 
-    width: 28px; 
-    height: 28px; 
+.whatsapp-floating-btn::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: inherit;
+    border-radius: inherit;
+    z-index: -1;
+    opacity: 0.4;
+    animation: cyberPulse 2s infinite;
 }
 
-.whatsapp-floating-btn::before { 
-    content: ''; 
-    position: absolute; 
-    width: 100%; 
-    height: 100%; 
-    background: inherit; 
-    border-radius: inherit; 
-    z-index: -1; 
-    opacity: 0.4; 
-    animation: cyberPulse 2.5s infinite; 
-}
-
-@keyframes cyberPulse { 
-    0% { transform: scale(1); opacity: 0.4; } 
-    100% { transform: scale(1.4); opacity: 0; } 
-}
-
-.wa-tooltip { 
-    position: absolute; 
-    bottom: 70px; 
-    background: #11111d; 
-    border: 1px solid rgba(0, 242, 254, 0.3); 
-    padding: 6px 12px; 
-    border-radius: 8px; 
-    color: #fff; 
-    font-size: 0.8rem; 
-    white-space: nowrap; 
-    opacity: 0; 
-    transform: translateY(5px); 
-    transition: all 0.2s; 
-}
-
-.whatsapp-floating-btn:hover { 
-    transform: scale(1.08); 
-}
-
-.whatsapp-floating-btn:hover .wa-tooltip { 
-    opacity: 1; 
-    transform: translateY(0); 
-}
-
-/* ================= 13. أنيميشن الـ Scroll Reveal الحركي المطور ================= */
 .reveal {
     opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+    will-change: transform, opacity;
 }
 
 .reveal.active {
@@ -740,38 +989,94 @@ body {
     transform: translateY(0);
 }
 
-/* ================= 14. الشاشات الكبيرة والتجاوب الذكي (Media Queries) ================= */
+/* ==========================================================================
+   17. ANIMATIONS LIBRARY (معدلة ومحسنة كلياً لتعمل على كارت الشاشة GPU مباشرة لسرعة خيالية)
+   ========================================================================== */
+@keyframes cyberGlitch {
+    0% { text-shadow: 0 0 8px var(--neon-blue); }
+    50% { text-shadow: 0 0 15px var(--accent-color); }
+    100% { text-shadow: 0 0 8px var(--neon-blue); }
+}
+
+@keyframes glitchAnim {
+    0% { clip-path: inset(20% 0 50% 0); }
+    20% { clip-path: inset(60% 0 10% 0); }
+    40% { clip-path: inset(5% 0 80% 0); }
+    60% { clip-path: inset(80% 0 5% 0); }
+    80% { clip-path: inset(40% 0 40% 0); }
+    100% { clip-path: inset(10% 0 70% 0); }
+}
+
+@keyframes glitchAnim2 {
+    0% { clip-path: inset(70% 0 10% 0); }
+    25% { clip-path: inset(15% 0 65% 0); }
+    50% { clip-path: inset(45% 0 30% 0); }
+    75% { clip-path: inset(5% 0 85% 0); }
+    100% { clip-path: inset(85% 0 5% 0); }
+}
+
+@keyframes scanLine {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(180px); }
+    100% { transform: translateY(0); }
+}
+
+/* ⚡⚡ الأنيميشن الأسطوري للهز - لا يمكن حذفه ⚡⚡ */
+@keyframes masterScreenShake {
+    0% { transform: translate(1px, 1px) rotate(0deg); }
+    15% { transform: translate(-2px, -1px) rotate(-1deg); }
+    30% { transform: translate(-1px, 2px) rotate(1deg); }
+    45% { transform: translate(2px, 1px) rotate(0deg); }
+    60% { transform: translate(-1px, -1px) rotate(1deg); }
+    75% { transform: translate(2px, -2px) rotate(-1deg); }
+    90% { transform: translate(-1px, 1px) rotate(0deg); }
+    100% { transform: translate(1px, -1px) rotate(-1deg); }
+}
+
+@keyframes cyberPulse {
+    0% { transform: scale(1); opacity: 0.4; }
+    100% { transform: scale(1.4); opacity: 0; }
+}
+
+/* ==========================================================================
+   18. RESPONSIVE MEDIA QUERIES (الفرد والتوسيع الذكي للشاشات الكبيرة)
+   ========================================================================== */
+
 @media (min-width: 768px) {
-    .metrics-flex { flex-direction: row; }
+    .custom-cursor { display: block; }
+    .metrics-flex { flex-direction: row; gap: 0; }
+    .architect-grid { grid-template-columns: 1fr 2fr; text-align: right; gap: 40px; }
+    .architect-info { text-align: right; }
+    .architect-socials { justify-content: flex-start; }
+    
+    /* توسيع المهارات على الشاشات الأكبر تلقائياً */
+    .skills-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .skill-card { padding: 24px 16px; text-align: right; }
+    .skill-card .skill-icon { font-size: 2.2rem; }
+    .skill-card h3 { font-size: 1.1rem; }
+    .skill-card p { font-size: 0.88rem; }
+    
+    .projects-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
     .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+    .stat-number { font-size: 2.2rem; }
 }
 
 @media (min-width: 992px) {
     .cyber-logo-anim { font-size: 4rem; }
     .intro-title { font-size: 2rem; }
     .section-title { font-size: 3rem; }
-    .services-section, .portfolio-section, .contact-section, .celebration-section { padding: 70px 1.5rem; }
+    .architect-section, .skills-showcase-section, .services-section, .celebration-section, .pricing-section, .portfolio-section, .faq-section, .contact-section { padding: 80px 0; }
+    .cyber-image-frame { width: 250px; height: 250px; }
+    @keyframes scanLine { 0% { transform: translateY(0); } 50% { transform: translateY(250px); } 100% { transform: translateY(0); } }
+    .architect-name { font-size: 2.8rem; }
+    .architect-title { font-size: 1.2rem; }
+    
+    /* فرد احترافي للمهارات على الـ PC */
+    .skills-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 24px; }
+    .skills-grid .skill-card:nth-child(4) { grid-column: span 1; }
+    .skills-grid .skill-card:nth-child(5) { grid-column: span 2; text-align: center; }
+    
     .stat-number { font-size: 3.5rem; }
-    .metric-tab { font-size: 1.1rem; }
-    .celebration-card-glass { padding: 50px; }
-    .celebration-card-glass h3 { font-size: 1.8rem; }
-    .celebration-card-glass p { font-size: 1.05rem; }
-    
-    .services-grid { 
-        grid-template-columns: repeat(3, 1fr) !important; 
-        gap: 2.5rem; 
-    }
+    .services-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 24px; }
     .services-grid .cyber-card:nth-child(3) { grid-column: auto; }
-    
-    .projects-grid { 
-        grid-template-columns: repeat(2, 1fr) !important; 
-        gap: 3rem; 
-    }
-    
-    .cyber-card, .project-card-glass { padding: 35px 25px; border-radius: 20px; }
-    .cyber-card h3, .project-card-glass h3 { font-size: 1.4rem; }
-    .cyber-card p, .project-card-glass p { font-size: 0.95rem; }
-    
-    .video-wrapper-glass { padding: 8px; border-radius: 24px; }
-    .contact-wrapper-glass { padding: 40px 50px; }
 }
